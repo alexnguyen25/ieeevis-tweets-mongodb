@@ -1,0 +1,18 @@
+const { MongoClient } = require("mongodb");
+const client = new MongoClient("mongodb://localhost:27017");
+
+async function main() {
+  await client.connect();
+  const col = client.db("ieeevisTweets").collection("tweet");
+
+  const results = await col.aggregate([
+    { $match: { in_reply_to_screen_name: { $ne: null } } },
+    { $group: { _id: "$in_reply_to_screen_name", count: { $sum: 1 } } },
+    { $sort: { count: -1 } },
+    { $limit: 1 }
+  ]).toArray();
+  
+  console.log(results[0]);
+  await client.close();
+}
+main();
